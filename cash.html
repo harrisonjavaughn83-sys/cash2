@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cash App Clone</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #00d632;
+    color: white;
+}
+
+/* Layout */
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    justify-content: space-between;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    font-size: 20px;
+}
+
+/* Balance */
+.balance {
+    text-align: center;
+    cursor: pointer;
+}
+
+.balance h1 {
+    font-size: 50px;
+    margin: 10px 0;
+}
+
+/* Keypad */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px;
+    text-align: center;
+}
+
+.key {
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* Buttons */
+.actions {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+}
+
+.btn {
+    background: rgba(255,255,255,0.2);
+    padding: 15px 40px;
+    border-radius: 25px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* Transactions */
+.transactions {
+    background: white;
+    color: black;
+    padding: 15px;
+    border-radius: 20px 20px 0 0;
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div>🔳</div>
+        <div>👤</div>
+    </div>
+
+    <!-- Balance -->
+    <div class="balance" onclick="editBalance()">
+        <p>Your Balance </p>
+        <h1 id="balance">$1000</h1>
+    </div>
+
+    <!-- Amount Display -->
+    <div style="text-align:center; font-size:30px;" id="amount">$0</div>
+
+    <!-- Keypad -->
+    <div class="keypad">
+        <div class="key" onclick="press('1')">1</div>
+        <div class="key" onclick="press('2')">2</div>
+        <div class="key" onclick="press('3')">3</div>
+        <div class="key" onclick="press('4')">4</div>
+        <div class="key" onclick="press('5')">5</div>
+        <div class="key" onclick="press('6')">6</div>
+        <div class="key" onclick="press('7')">7</div>
+        <div class="key" onclick="press('8')">8</div>
+        <div class="key" onclick="press('9')">9</div>
+        <div class="key" onclick="press('.')">.</div>
+        <div class="key" onclick="press('0')">0</div>
+        <div class="key" onclick="backspace()">⌫</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="actions">
+        <div class="btn" onclick="requestMoney()">Request</div>
+        <div class="btn" onclick="pay()">Pay</div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="transactions" id="transactions">
+        <b>Recent Activity</b>
+    </div>
+
+</div>
+
+<script>
+let balance = 1000;
+let current = "";
+
+// Keypad input
+function press(num) {
+    current += num;
+    document.getElementById("amount").innerText = "$" + current;
+}
+
+// Backspace
+function backspace() {
+    current = current.slice(0, -1);
+    document.getElementById("amount").innerText = "$" + (current || "0");
+}
+
+// Edit balance
+function editBalance() {
+    let newBal = prompt("Enter new balance:");
+    if (newBal && !isNaN(newBal)) {
+        balance = parseFloat(newBal);
+        updateBalance();
+    }
+}
+
+// Update balance display
+function updateBalance() {
+    document.getElementById("balance").innerText = "$" + balance.toFixed(2);
+}
+
+// Pay function
+function pay() {
+    let amt = parseFloat(current);
+
+    if (!amt || amt <= 0) {
+        alert("Enter amount");
+        return;
+    }
+
+    if (amt > balance) {
+        alert("Insufficient funds");
+        return;
+    }
+
+    let name = prompt("Enter recipient:");
+    if (!name) return;
+
+    balance -= amt;
+    updateBalance();
+
+    addTransaction(`Sent $${amt} to ${name}`);
+    reset();
+}
+
+// Request function
+function requestMoney() {
+    let amt = parseFloat(current);
+
+    if (!amt || amt <= 0) {
+        alert("Enter amount");
+        return;
+    }
+
+    let name = prompt("Request from who?");
+    if (!name) return;
+
+    addTransaction(`Requested $${amt} from ${name}`);
+    reset();
+}
+
+// Add transaction
+function addTransaction(text) {
+    let p = document.createElement("p");
+    p.innerText = text;
+    document.getElementById("transactions").appendChild(p);
+}
+
+// Reset input
+function reset() {
+    current = "";
+    document.getElementById("amount").innerText = "$0";
+}
+</script>
+
+</body>
+</html>
